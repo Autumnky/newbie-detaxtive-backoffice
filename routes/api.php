@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\AdminSessionController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DisplayBoardController;
+use App\Http\Controllers\Api\GameSessionController;
+use App\Http\Controllers\Api\SummaryAnswerController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,12 +22,29 @@ Route::middleware('throttle:60,1')->group(function () {
     });
 
     Route::get('/users', [UserController::class, 'index']);
+    Route::get('/display-board', [DisplayBoardController::class, 'index']);
+    Route::get('/game/sessions/{session}/summary-answers', [SummaryAnswerController::class, 'index']);
 });
+
+// Game API (Tables 7–9: Public with rate limit)
+Route::middleware('throttle:20,1')->prefix('game')->group(function () {
+    Route::post('/sessions', [GameSessionController::class, 'store']);
+    Route::post('/sessions/{session}/report-in', [GameSessionController::class, 'reportIn']);
+    Route::post('/sessions/{session}/summary-answer', [SummaryAnswerController::class, 'store']);
+});
+
+Route::middleware('throttle:60,1')->post('/game/sessions/{session}/answers', [GameSessionController::class, 'storeAnswer']);
 
 // ล็อกอินเพื่อขอ Bearer Token
 Route::post('/login', [AuthController::class, 'login']);
 
-// API ที่ต้องใช้ Token (ข้อมูลส่วนตัวของผู้ล็อกอิน)
+// API ที่ต้องใช้ Token (Admin / Backoffice)
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', fn (Request $request) => $request->user());
+
+    Route::prefix('admin')->group(function () {
+        Route::get('/sessions', [AdminSessionController::class, 'index']);
+        Route::patch('/sessions/{session}/visibility', [AdminSessionController::class, 'updateVisibility']);
+        Route::delete('/sessions/{session}', [AdminSessionController::class, 'destroy']);
+    });
 });
