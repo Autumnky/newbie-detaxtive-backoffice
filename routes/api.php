@@ -21,7 +21,6 @@ Route::middleware('throttle:60,1')->group(function () {
         ]);
     });
 
-    Route::get('/users', [UserController::class, 'index']);
     Route::get('/display-board', [DisplayBoardController::class, 'index']);
     Route::get('/game/sessions/{session}/summary-answers', [SummaryAnswerController::class, 'index']);
 });
@@ -38,11 +37,13 @@ Route::middleware('throttle:60,1')->post('/game/sessions/{session}/answers', [Ga
 // ล็อกอินเพื่อขอ Bearer Token
 Route::post('/login', [AuthController::class, 'login']);
 
-// API ที่ต้องใช้ Token (Admin / Backoffice)
+// API ที่ต้องใช้ Token (/user ใช้ได้ทุกบัญชี, ที่เหลือเฉพาะ Role admin)
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', fn (Request $request) => $request->user());
 
-    Route::prefix('admin')->group(function () {
+    Route::middleware('role:admin')->get('/users', [UserController::class, 'index']);
+
+    Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/sessions', [AdminSessionController::class, 'index']);
         Route::patch('/sessions/{session}/visibility', [AdminSessionController::class, 'updateVisibility']);
         Route::delete('/sessions/{session}', [AdminSessionController::class, 'destroy']);
