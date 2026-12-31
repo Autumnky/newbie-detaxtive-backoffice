@@ -68,7 +68,7 @@ class AdminAccessTest extends TestCase
 
     public function test_guest_is_redirected_away_from_the_users_page(): void
     {
-        $this->get('/admin/users')->assertRedirect('/');
+        $this->get('/admin/users')->assertRedirect('/admin/login');
     }
 
     public function test_user_without_admin_role_cannot_open_the_users_page(): void
