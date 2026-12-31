@@ -170,3 +170,7 @@ Vue components must have a single root element.
 - IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
 
 </laravel-boost-guidelines>
+
+## สถานะโปรเจกต์
+
+ก่อนเริ่มงาน ให้อ่าน `docs/PROJECT-STATUS.md` และอัปเดตไฟล์นั้นเมื่อจบงาน เครื่องนี้รัน PHP ผ่าน Docker เท่านั้น
