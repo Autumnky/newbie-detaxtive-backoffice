@@ -18,14 +18,14 @@ let timer = null;
 watch(search, (value) => {
     clearTimeout(timer);
     timer = setTimeout(() => {
-        router.get('/', { search: value }, { preserveState: true, replace: true });
+        router.get('/admin/users', { search: value }, { preserveState: true, replace: true });
     }, 300);
 });
 
 // กดเปลี่ยนหน้า (Server-side Pagination)
 function onPage(event) {
     router.get(
-        '/',
+        '/admin/users',
         { search: search.value, page: event.page + 1 },
         { preserveState: true }
     );

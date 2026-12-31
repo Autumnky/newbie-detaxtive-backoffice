@@ -5,7 +5,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function (Request $request) {
+Route::get('/', fn () => Inertia::render('Home'));
+
+// ตารางผู้ใช้ (เฉพาะ Role admin — เปิดได้เมื่อมีหน้า Login ของ Backoffice)
+Route::middleware(['auth', 'role:admin'])->get('/admin/users', function (Request $request) {
     $search = $request->string('search')->toString();
 
     $users = User::query()

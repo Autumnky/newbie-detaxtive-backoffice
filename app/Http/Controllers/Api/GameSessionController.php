@@ -143,10 +143,14 @@ class GameSessionController extends Controller
 
     /**
      * POST /api/game/sessions/{session}/report-in
-     * รายงานตัวเข้าแผนก (Idempotent กันกดซ้ำ)
+     * รายงานตัวเข้าแผนก (Idempotent กันกดซ้ำ) ต้องส่งคำตอบครบทุกเคสก่อน (หมดเวลาให้ส่ง submitted_taxable = null)
      */
     public function reportIn(GameSession $session): JsonResponse
     {
+        if ($session->answers()->count() < count($session->drawn_case_ids ?? [])) {
+            return response()->json(['message' => 'ต้องตอบให้ครบทุกเคสก่อนรายงานตัวเข้าแผนก'], 422);
+        }
+
         $department = $this->tax->resolveDepartment((int) $session->credibility);
 
         if ($session->reported_in_at === null) {
