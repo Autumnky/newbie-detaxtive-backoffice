@@ -35,7 +35,7 @@ Route::middleware('throttle:20,1')->prefix('game')->group(function () {
 Route::middleware('throttle:60,1')->post('/game/sessions/{session}/answers', [GameSessionController::class, 'storeAnswer']);
 
 // ล็อกอินเพื่อขอ Bearer Token
-Route::post('/login', [AuthController::class, 'login']);
+Route::middleware('throttle:login')->post('/login', [AuthController::class, 'login']);
 
 // API ที่ต้องใช้ Token (/user ใช้ได้ทุกบัญชี, ที่เหลือเฉพาะ Role admin)
 Route::middleware('auth:sanctum')->group(function () {
